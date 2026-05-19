@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/png" href="https://i.ibb.co/68gPjXp/smart-home-icon-1.png">
+<link rel="apple-touch-icon" href="https://i.ibb.co/68gPjXp/smart-home-icon-1.png">
+
+<meta name="theme-color" content="#5dade2">
+<meta name="mobile-web-app-capable" content="yes">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart Home Premium Dashboard</title>
+    <style>
+        :root {
+            --bg: #0b0e14;
+            --card-bg: rgba(255, 255, 255, 0.06);
+            --text: #f5f6fa;
+            --primary: #2ecc71; 
+            --inactive: #2c3e50; 
+            --border: rgba(255, 255, 255, 0.1);
+            --input-bg: #161a23;
+        }
+
+        .light-theme {
+            --bg: #f5f6fa;
+            --card-bg: #ffffff;
+            --text: #2f3640;
+            --border: rgba(0, 0, 0, 0.08);
+            --input-bg: #e1e2e6;
+            --inactive: #7f8c8d; 
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 10px;
+            transition: 0.3s;
+            font-size: 16px;
+            display: flex;
+            align-items: center; /* পুরো কন্টেন্ট স্ক্রিনের মাঝখানে রাখার জন্য */
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px; /* প্রতিটি ব্লকের মাঝখানে সমান গ্যাপ */
+        }
+
+        /* ১. শীর্ষ স্ট্যাটাস বার */
+        .status-bar {
+            background: var(--card-bg);
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+        .status-top { display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 6px; font-size: 15px; }
+        .live-time { font-size: 24px; color: #f1c40f; font-weight: bold; display: block; margin: 4px 0; }
+
+        /* ২. রিলে বাটন গ্রিড (R1-R8) */
+        .relay-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        .relay-card {
+            background: var(--card-bg);
+            padding: 6px 4px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        .relay-card h3 { margin: 0 0 6px 0; font-size: 14px; }
+        .relay-btn {
+            width: 100%;
+            padding: 15px 0; /* স্ক্রিন কাভার করার জন্য পারফেক্ট হাইট */
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            line-height: 1.3;
+            transition: 0.2s;
+        }
+        .on { background: var(--primary); box-shadow: 0 0 10px rgba(46,204,113,0.35); }
+        .off { background: var(--inactive); } 
+        .inner-timer { font-size: 10px; display: block; color: #fff; font-weight: normal; margin-top: 3px; }
+
+        /* ৩ ও ৪. সেটিং প্যানেল ডিজাইন */
+        .panel {
+            background: var(--card-bg);
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .panel h3 { margin: 0 0 8px 0; font-size: 16px; }
+
+        /* ৫. সচল অ্যালার্মের তালিকা বার (সবার নিচে) */
+        .active-alarms-bar {
+            background: var(--card-bg);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-size: 14px;
+            color: #2ecc71;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* ড্রপডাউন ও ইনপুট সেটিংস */
+        input[type='text'], select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--input-bg);
+            color: var(--text);
+            font-size: 15px;
+        }
+        
+        button { padding: 8px 18px; border-radius: 8px; border: none; font-weight: bold; font-size: 15px; cursor: pointer; }
+        .btn-blue { background: #3498db; color: white; }
+        .btn-purple { background: #9b59b6; color: white; width: 100%; margin-top: 8px; padding: 10px; }
+        .btn-green { background: #2ecc71; color: white; width: 100%; margin-top: 8px; padding: 10px; }
+        .icon-btn { background: transparent; color: var(--text); font-size: 20px; padding: 2px; }
+
+        .flex-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        /* পপআপ কনফিগারেশন মডাল */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: var(--input-bg); border: 2px solid var(--border);
+            padding: 18px; border-radius: 12px; z-index: 1000;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5); width: 80%; max-width: 360px;
+        }
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); z-index: 999;
+        }
+    </style>
+</head>
+<body onload="initAll();">
+
+<div class="container">
+    
+    <div class="status-bar">
+        <div class="status-top">
+            <span id="liveDate">📅 00/00/2026</span>
+            <span class="live-temp" id="tempDisp">🌡️ Temp: --°C</span>
+            <button class="icon-btn" onclick="openSettings()">⚙️</button>
+        </div>
+        <span class="live-time" id="liveTime">00:00:00 AM</span>
+        <button onclick="toggleTheme()" style="padding:4px 10px; font-size:11px; border-radius:10px; margin-top:4px; background:var(--input-bg); color:var(--text);">🌓 Change Mode</button>
+    </div>
+
+    <div class="modal-overlay" id="overlay"></div>
+    <div class="modal" id="settingsModal">
+        <h3>🔌 ESP32 IP Configuration</h3>
+        <input type="text" id="ipAddress" placeholder="e.g. 192.168.0.105" style="width:90%; margin-bottom:12px;">
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button onclick="closeSettings()" style="background:#7f8c8d; color:white; padding:4px 10px;">Cancel</button>
+            <button class="btn-blue" onclick="saveIP()" style="padding:4px 12px;">OK</button>
+        </div>
+    </div>
+
+    <div class="relay-grid" id="relayContainer"></div>
+
+    <div class="panel">
+        <h3>⏱️ Set Relay Auto-Off Timer</h3>
+        <div class="flex-row" style="margin-bottom: 6px;">
+            <label style="font-size:15px;">Select Relay:</label>
+            <select id="timerRelaySel">
+                <option value="1">Relay 1</option><option value="2">Relay 2</option>
+                <option value="3">Relay 3</option><option value="4">Relay 4</option>
+                <option value="5">Relay 5</option><option value="6">Relay 6</option>
+                <option value="7">Relay 7</option><option value="8">Relay 8</option>
+            </select>
+        </div>
+        <div class="flex-row" style="font-size:15px;">
+            <select id="timerHour"></select> <label>Hour</label> :
+            <select id="timerMin"></select> <label>Min</label>
+        </div>
+        <button class="btn-purple" onclick="setCountDown()">⏱️ Set Auto Timer</button>
+    </div>
+
+    <div class="panel">
+        <h3>⏰ Alarm Settings Panel</h3>
+        <div class="flex-row" style="margin-bottom: 6px;">
+            <label style="font-size:15px;">Select Slot:</label>
+            <select id="alarmSlotSel" onchange="loadSelectedAlarmData()">
+                <option value="0">Alarm 01</option><option value="1">Alarm 02</option>
+                <option value="2">Alarm 03</option><option value="3">Alarm 04</option>
+                <option value="4">Alarm 05</option><option value="5">Alarm 06</option>
+                <option value="6">Alarm 07</option><option value="7">Alarm 08</option>
+                <option value="8">Alarm 09</option><option value="9">Alarm 10</option>
+            </select>
+        </div>
+        <div class="flex-row">
+            <select id="alarmH"></select> : 
+            <select id="alarmM"></select>
+            <select id="alarmP">
+                <option value="0">AM</option>
+                <option value="1">PM</option>
+                <option value="2">OFF</option>
+            </select>
+        </div>
+        <button class="btn-green" onclick="saveActiveAlarm()">💾 Save Selected Alarm</button>
+    </div>
+
+    <div class="active-alarms-bar" id="activeAlarmsBox">
+        🔔 Active Alarms: None
+    </div>
+
+</div>
+
+<script>
+    let espIP = "";
+    let localAlarms = Array.from({length: 10}, (_, i) => ({slot: i+1, hour: 6, minute: 30, isPM: 2}));
+    let currentViewingSlot = "0";
+
+    function toggleTheme() { document.body.classList.toggle('light-theme'); }
+    function openSettings() { document.getElementById('settingsModal').style.display = 'block'; document.getElementById('overlay').style.display = 'block'; }
+    function closeSettings() { document.getElementById('settingsModal').style.display = 'none'; document.getElementById('overlay').style.display = 'none'; }
+    
+    function saveIP() {
+        let ipVal = document.getElementById('ipAddress').value.trim();
+        if(ipVal) {
+            espIP = ipVal;
+            localStorage.setItem("esp_ip", espIP);
+            closeSettings();
+            location.reload();
+        }
+    }
+
+    function initAll() {
+        initDropdowns();
+        generateRelayCards();
+        startClock();
+        
+        let savedIP = localStorage.getItem("esp_ip");
+        if(savedIP) {
+            espIP = savedIP;
+            document.getElementById("ipAddress").value = espIP;
+            startSync();
+        }
+        
+        let savedAlarms = localStorage.getItem("local_alarms");
+        if(savedAlarms) { localAlarms = JSON.parse(savedAlarms); }
+        loadSelectedAlarmData();
+        updateActiveAlarmsDisplay();
+    }
+
+    function startClock() {
+        setInterval(() => {
+            let now = new Date();
+            document.getElementById("liveDate").innerText = "📅 " + now.toLocaleDateString('en-US');
+            document.getElementById("liveTime").innerText = now.toLocaleTimeString('en-US');
+        }, 1000);
+    }
+
+    function initDropdowns() {
+        let th = document.getElementById("timerHour"); th.innerHTML = "";
+        for(let i=0; i<=23; i++) th.innerHTML += `<option value="${i}">${i}</option>`;
+        let tm = document.getElementById("timerMin"); tm.innerHTML = "";
+        for(let i=0; i<=59; i++) tm.innerHTML += `<option value="${i}">${i}</option>`;
+        let ah = document.getElementById("alarmH"); ah.innerHTML = "";
+        for(let i=1; i<=12; i++) ah.innerHTML += `<option value="${i}">${i < 10 ? '0' : ''}${i}</option>`;
+        let am = document.getElementById("alarmM"); am.innerHTML = "";
+        for(let i=0; i<=59; i++) am.innerHTML += `<option value="${i}">${i < 10 ? '0' : ''}${i}</option>`;
+    }
+
+    function generateRelayCards() {
+        let container = document.getElementById("relayContainer");
+        container.innerHTML = "";
+        for(let i=1; i<=8; i++) {
+            container.innerHTML += `
+                <div class="relay-card">
+                    <h3>R${i}</h3>
+                    <button id="btn${i}" class="relay-btn off" onclick="toggleRelay(${i})">OFF</button>
+                </div>
+            `;
+        }
+    }
+
+    function startSync() {
+        setInterval(() => {
+            if(!espIP) return;
+            fetch(`http://${espIP}/all_data`)
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById("tempDisp").innerText = `🌡️ Temp: ${data.temp}°C`;
+                
+                for(let i=0; i<8; i++) {
+                    let btn = document.getElementById(`btn${i+1}`);
+                    let stateText = (data.relays[i] === 1) ? "ON" : "OFF";
+                    btn.className = (data.relays[i] === 1) ? "relay-btn on" : "relay-btn off";
+                    
+                    if(data.timers && data.timers[i] > 0) {
+                        let m = Math.floor(data.timers[i] / 60); let s = data.timers[i] % 60;
+                        btn.innerHTML = `${stateText}<span class="inner-timer">⏳ ${m}:${s < 10 ? '0' : ''}${s}</span>`;
+                    } else {
+                        btn.innerHTML = stateText;
+                    }
+                }
+
+                if(data.alarms) {
+                    localAlarms = data.alarms;
+                    localStorage.setItem("local_alarms", JSON.stringify(localAlarms));
+                    updateActiveAlarmsDisplay();
+                    
+                    let selectedSlot = document.getElementById("alarmSlotSel").value;
+                    if(selectedSlot !== currentViewingSlot) {
+                        loadSelectedAlarmData();
+                        currentViewingSlot = selectedSlot;
+                    }
+                }
+            }).catch(e => {});
+        }, 1000);
+    }
+
+    function toggleRelay(num) {
+        if(!espIP) return;
+        fetch(`http://${espIP}/r${num}`).then(r => r.text());
+    }
+
+    function setCountDown() {
+        if(!espIP) { alert("Please configure IP first!"); return; }
+        let rNum = document.getElementById("timerRelaySel").value;
+        let h = parseInt(document.getElementById("timerHour").value);
+        let m = parseInt(document.getElementById("timerMin").value);
+        
+        let totalSeconds = ((h * 60) + m) * 60;
+        if(totalSeconds < 60) { alert("Please select a valid duration!"); return; }
+        
+        fetch(`http://${espIP}/set_timer?relay=${rNum}&sec=${totalSeconds}`)
+        .then(r => r.text())
+        .then(data => {
+            alert(`Relay ${rNum} Auto-Off Timer set successfully!`);
+        })
+        .catch(err => alert("Failed to connect to ESP32!"));
+    }
+
+    function loadSelectedAlarmData() {
+        let slot = document.getElementById("alarmSlotSel").value;
+        currentViewingSlot = slot;
+        let alarm = localAlarms[slot];
+        if(alarm) {
+            document.getElementById("alarmH").value = alarm.hour;
+            document.getElementById("alarmM").value = alarm.minute;
+            document.getElementById("alarmP").value = alarm.isPM;
+        }
+    }
+
+    function updateActiveAlarmsDisplay() {
+        let activeList = [];
+        localAlarms.forEach(al => {
+            if(al.isPM != 2) {
+                let ap = (al.isPM == 1) ? "PM" : "AM";
+                let mStr = al.minute < 10 ? "0"+al.minute : al.minute;
+                activeList.push(`A${al.slot}: ${al.hour}:${mStr} ${ap}`);
+            }
+        });
+        let box = document.getElementById("activeAlarmsBox");
+        if(activeList.length > 0) {
+            box.innerHTML = "🔔 Active Alarms: " + activeList.join(" | ");
+            box.style.color = "#2ecc71";
+        } else {
+            box.innerHTML = "🔔 Active Alarms: None";
+            box.style.color = "#bdc3c7";
+        }
+    }
+
+    function saveActiveAlarm() {
+        if(!espIP) { alert("Please configure IP first!"); return; }
+        let slot = document.getElementById("alarmSlotSel").value;
+        let h = document.getElementById("alarmH").value;
+        let m = document.getElementById("alarmM").value;
+        let p = document.getElementById("alarmP").value;
+
+        localAlarms[slot] = {slot: parseInt(slot)+1, hour: parseInt(h), minute: parseInt(m), isPM: parseInt(p)};
+        localStorage.setItem("local_alarms", JSON.stringify(localAlarms));
+        updateActiveAlarmsDisplay();
+
+        let url = `http://${espIP}/save_web_alarms?`;
+        let params = [];
+        for(let i=0; i<10; i++) {
+            params.push(`h${i}=${localAlarms[i].hour}&m${i}=${localAlarms[i].minute}&p${i}=${localAlarms[i].isPM}`);
+        }
+        url += params.join("&");
+
+        fetch(url, { method: 'POST' }).then(() => alert(`Alarm ${parseInt(slot)+1} saved successfully!`));
+    }
+</script>
+</body>
+</html>
